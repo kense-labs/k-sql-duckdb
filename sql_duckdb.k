@@ -1,7 +1,7 @@
 namespace sql_duckdb;
 
 import std;
-import .internal.core;
+import .internal.sql_duckdb_core;
 
 struct ColumnTable {
     len:     i64      = 0,
@@ -41,12 +41,12 @@ fn execute_query(tbl: ColumnTable&, op: i64, target_grp: i64, min_val: i64) -> Q
         let rc = if op < 0 || op > 3 { 1 } else { 2 };
         return QueryResult { ok: false, rc: rc, matched: 0, value: 0 };
     }
-    let n = core::clamp_rows(tbl.len, 32);
+    let n = sql_duckdb_core::clamp_rows(tbl.len, 32);
     var acc: i64 = 0;
     var cnt: i64 = 0;
     for i in 0..n {
         if !tbl.is_null[i] && tbl.grp[i] == target_grp && tbl.val[i] >= min_val {
-            acc = core::agg_step(op, acc, cnt, tbl.val[i]);
+            acc = sql_duckdb_core::agg_step(op, acc, cnt, tbl.val[i]);
             cnt += 1;
         }
     }

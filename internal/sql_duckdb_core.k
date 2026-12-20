@@ -1,4 +1,4 @@
-namespace core;
+namespace sql_duckdb_core;
 
 import std;
 
