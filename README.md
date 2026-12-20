@@ -1,6 +1,6 @@
 # k-sql-duckdb
 
-K0609 · 列式分析引擎 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0609 · 列式分析引擎 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 列式分析引擎，支持按组过滤与 SUM/COUNT/MIN/MAX 聚合，跳过 NULL 行并在非法操作码或空表时返回诊断。
 
@@ -11,7 +11,7 @@ K0609 · 列式分析引擎 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import sql_duckdb;`：
 
 ```sh
-k add kense-labs/k-sql-duckdb --version "^0.1.0"
+k add kense-labs/k-sql-duckdb --version "^0.1.1"
 k lock
 k audit
 ```
