@@ -17,7 +17,7 @@ struct QueryResult {
     value:   i64  = 0,
 }
 
-fn duckdb_diagnostic(rc: i64) -> const u8[:] {
+inline fn duckdb_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid aggregation opcode"; }
     if rc == 2 { return "empty column table"; }
@@ -25,18 +25,18 @@ fn duckdb_diagnostic(rc: i64) -> const u8[:] {
     return "table capacity exceeded";
 }
 
-fn append_row(tbl: ColumnTable&, grp: i64, val: i64, is_null: bool) -> bool {
+inline fn append_row(tbl: ColumnTable&, grp: i64, val: i64, is_null: bool) -> bool {
     if tbl.len < 0 || tbl.len >= 32 { return false; }
     let i = tbl.len;
-    tbl.grp[i] = grp;
-    tbl.val[i] = val;
-    tbl.is_null[i] = is_null;
+    tbl.grp[(i) & 31] = grp;
+    tbl.val[(i) & 31] = val;
+    tbl.is_null[(i) & 31] = is_null;
     tbl.len = i + 1;
     return true;
 }
 
 // op: 0=SUM, 1=COUNT, 2=MIN, 3=MAX; filters rows where grp == target_grp and val >= min_val
-fn execute_query(tbl: ColumnTable&, op: i64, target_grp: i64, min_val: i64) -> QueryResult {
+inline fn execute_query(tbl: ColumnTable&, op: i64, target_grp: i64, min_val: i64) -> QueryResult {
     if op < 0 || op > 3 || tbl.len <= 0 {
         let rc = if op < 0 || op > 3 { 1 } else { 2 };
         return QueryResult { ok: false, rc: rc, matched: 0, value: 0 };
@@ -45,8 +45,8 @@ fn execute_query(tbl: ColumnTable&, op: i64, target_grp: i64, min_val: i64) -> Q
     var acc: i64 = 0;
     var cnt: i64 = 0;
     for i in 0..n {
-        if !tbl.is_null[i] && tbl.grp[i] == target_grp && tbl.val[i] >= min_val {
-            acc = sql_duckdb_core::agg_step(op, acc, cnt, tbl.val[i]);
+        if !tbl.is_null[(i) & 31] && tbl.grp[(i) & 31] == target_grp && tbl.val[(i) & 31] >= min_val {
+            acc = sql_duckdb_core::agg_step(op, acc, cnt, tbl.val[(i) & 31]);
             cnt += 1;
         }
     }
